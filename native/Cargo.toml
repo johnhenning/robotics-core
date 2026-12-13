@@ -1,0 +1,19 @@
+[package]
+name = "robotics-transport"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[lib]
+name = "robotics_transport"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+python = ["dep:pyo3"]
+
+[dependencies]
+pyo3 = { version = "0.30", optional = true, features = ["abi3-py312"] }
+
+[profile.release]
+strip = "symbols"
