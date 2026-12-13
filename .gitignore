@@ -19,3 +19,6 @@ mlruns/
 *.onnx
 *.safetensors
 .DS_Store
+
+.toolchain/
+native/target/

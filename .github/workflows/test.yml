@@ -22,3 +22,14 @@ jobs:
       - run: uv run --no-sync pyrefly check
       - run: uv run --no-sync pytest -q
       - run: uv build --wheel
+      - name: Check Rust transport
+        run: |
+          cargo fmt --manifest-path native/Cargo.toml --check
+          cargo test --manifest-path native/Cargo.toml --locked
+          PYO3_PYTHON="$PWD/.venv/bin/python" cargo clippy --manifest-path native/Cargo.toml --all-targets --all-features --locked -- -D warnings
+      - name: Exercise native wheel from Python
+        run: |
+          uv build --python 3.12 --wheel native --out-dir dist
+          uv pip install --python .venv/bin/python --no-deps dist/robotics_transport-*.whl
+          uv run --no-sync python -c "import robotics_transport"
+          uv run --no-sync pytest -q
