@@ -88,3 +88,7 @@ These intervals use caller-supplied clock values. A simulation can report
 zero age even if wall-clock processing takes time. Measure wall time
 separately for scheduling or throughput studies. Rebuild the optional
 native wheel to use this method. Existing `stats()` fields are unchanged.
+
+## Shared method runner
+
+The independent [robolab-methods](methods/) package contains the registry, JSON trial format and console parser. It has no runtime dependencies. Pin a reviewed commit of this subproject when distributing a standalone research package. Method providers implement a seeded workload and return finite numeric metrics, plus optional JSON details. See [the small provider test](methods/tests/test_runner.py). Only load trusted Python providers. All repeats receive the same seed and a fresh copy of the options. Elapsed time includes scenario generation and evaluation.
