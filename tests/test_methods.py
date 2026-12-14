@@ -22,3 +22,13 @@ def test_comparison() -> None:
     assert linear.run(9, {"lag_ms": 0})["metrics"]["missing"] >= 200
     with pytest.raises(ValueError):
         linear.run(12, {"lag_ms": True})
+
+
+def test_no_observations() -> None:
+    for seed in range(10):
+        try:
+            methods()[2].run(seed, {"lag_ms": 0, "jitter_ms": 100})
+        except ValueError as error:
+            assert "No estimates" in str(error)
+            return
+    pytest.fail("Expected an empty bracketed sample set")

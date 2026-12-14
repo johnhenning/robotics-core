@@ -54,6 +54,8 @@ def _trial(mode: str, seed: int, config: dict[str, Any]) -> dict[str, Any]:
         estimate = synchronize(mode, target, available)
         if estimate is not None:
             errors.append(estimate - position(target))
+    if not errors:
+        raise ValueError("No estimates at this lag. Increase lag_ms for bracketed targets.")
     return {
         "metrics": {
             "coverage": len(errors) / 300,
