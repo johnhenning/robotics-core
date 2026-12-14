@@ -6,6 +6,16 @@ Shared timing, coordinate frames and data contracts for robotics.
 
 Use Stamp to keep acquisition and availability times separate. Times are integer nanoseconds in one clock domain. Reject stale data before fusing streams. Frame transforms are planned.
 
+## Source layout
+
+- [Timing](src/robotics_core/timing.py) defines `Stamp` and its freshness check.
+  Existing callers can import `Stamp` directly from `robotics_core`.
+- [Transport](src/robotics_core/transport.py) validates the frame, clock and payload
+  and loads the Rust extension only when constructing a channel.
+- The [Rust crate root](native/src/lib.rs) exports the [message and telemetry types](native/src/types.rs)
+  and the [bounded channel](native/src/channel.rs). The optional [Python bindings](native/src/bindings.rs)
+  expose the same queue as `robotics_transport.Mailbox`.
+
 ## Development
 
 ```sh
