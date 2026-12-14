@@ -10,3 +10,11 @@ requires-python = ">=3.14,<3.15"
 [tool.maturin]
 features = ["python"]
 locked = true
+
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "Cargo.toml" },
+    { file = "Cargo.lock" },
+    { file = "src/**/*.rs" },
+]

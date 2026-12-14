@@ -34,7 +34,10 @@ jobs:
           PYO3_PYTHON="$PWD/.venv/bin/python" cargo clippy --manifest-path native/Cargo.toml --all-targets --all-features --locked -- -D warnings
       - name: Exercise native wheel from Python
         run: |
-          uv build --python 3.14 --wheel native --out-dir dist
-          uv pip install --python .venv/bin/python --no-deps dist/robotics_transport-*.whl
-          uv run --no-sync python -c "import robotics_transport"
+          wheels=$(mktemp -d)
+          uv build --python 3.14 --wheel native --out-dir "$wheels"
+          uv pip install --python .venv/bin/python --no-deps --reinstall "$wheels"/robotics_transport-*.whl
+          uv run --no-sync examples/guide/channel.py
           uv run --no-sync pytest -q
+      - name: Verify local transport updates after Rust edits
+        run: uv run --no-sync python scripts/check_transport_cache.py

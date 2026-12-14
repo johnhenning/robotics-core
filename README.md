@@ -41,9 +41,22 @@ so install it after syncing or use a uv --with overlay.
 ```sh
 uv sync --locked
 cargo test --locked --manifest-path native/Cargo.toml
-uv build --python 3.14 --wheel native --out-dir dist
-uv pip install --python .venv/bin/python --no-deps dist/robotics_transport-*.whl
+wheels=$(mktemp -d)
+uv build --python 3.14 --wheel native --out-dir "$wheels"
+uv pip install --python .venv/bin/python --no-deps --reinstall "$wheels"/robotics_transport-*.whl
+uv run --no-sync examples/guide/channel.py
 uv run --no-sync pytest -q
+```
+
+The fresh output directory keeps wheels from other Python versions out of
+the install. Rebuild and reinstall a manually installed wheel after edits.
+For local path dependencies, uv checks the package metadata, Cargo manifest,
+lockfile and Rust sources. To verify automatic rebuilds, run the following
+check. It edits a disposable copy under `reports/` and checks the compiled
+extension from a separate Python process after each build.
+
+```sh
+uv run --no-sync python scripts/check_transport_cache.py
 ```
 
 [View the example](examples/guide/channel.py)
