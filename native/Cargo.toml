@@ -13,7 +13,7 @@ crate-type = ["cdylib", "rlib"]
 python = ["dep:pyo3"]
 
 [dependencies]
-pyo3 = { version = "0.30", optional = true, features = ["abi3-py312"] }
+pyo3 = { version = "0.30", optional = true, features = ["abi3-py314"] }
 
 [profile.release]
 strip = "symbols"
