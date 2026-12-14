@@ -92,3 +92,12 @@ native wheel to use this method. Existing `stats()` fields are unchanged.
 ## Shared method runner
 
 The independent [robolab-methods](methods/) package contains the registry, JSON trial format and console parser. It has no runtime dependencies. Pin a reviewed commit of this subproject when distributing a standalone research package. Method providers implement a seeded workload and return finite numeric metrics, plus optional JSON details. See [the small provider test](methods/tests/test_runner.py). Only load trusted Python providers. All repeats receive the same seed and a fresh copy of the options. Elapsed time includes scenario generation and evaluation.
+
+## Sensor synchronization experiment
+
+```sh
+uv run robotics-core methods
+uv run robotics-core compare --methods hold nearest linear --seed 41
+```
+
+Resample a simulated 20 Hz noisy position sensor at 30 Hz with a 45 ms output lag. Only samples available in the 200 ms freshness window enter the estimator. Compare coverage alongside RMSE. Linear interpolation omits targets without a bracket or exact sample. Pass a JSON file via `--config` to set integer `lag_ms` and `jitter_ms` between 0 and 100.
