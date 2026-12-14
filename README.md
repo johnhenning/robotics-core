@@ -17,21 +17,21 @@ uv run --no-sync pytest -q
 uv build --wheel
 ```
 
-Import `robotics_core` from Python 3.12. See [the executable examples](tests/test_baseline.py).
+Import `robotics_core` from Python 3.14. See [the executable examples](tests/test_baseline.py).
 The [integration project](https://github.com/johnhenning/robotics-lab) coordinates
 the stack. Keep the package usable without sibling checkouts. Research use only.
 
 ## Optional in-process Rust transport
 
 The core package still works without Rust. For native channels, use current
-stable Rust (minimum 1.90), Cargo and Python 3.12. Build the wheel on each
+stable Rust (minimum 1.90), Cargo and Python 3.14. Build the wheel on each
 target platform. A subsequent exact uv sync removes the optional wheel,
 so install it after syncing or use a uv --with overlay.
 
 ```sh
 uv sync --locked
 cargo test --locked --manifest-path native/Cargo.toml
-uv build --python 3.12 --wheel native --out-dir dist
+uv build --python 3.14 --wheel native --out-dir dist
 uv pip install --python .venv/bin/python --no-deps dist/robotics_transport-*.whl
 uv run --no-sync pytest -q
 ```
