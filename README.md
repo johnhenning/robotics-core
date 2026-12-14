@@ -36,22 +36,10 @@ uv pip install --python .venv/bin/python --no-deps dist/robotics_transport-*.whl
 uv run --no-sync pytest -q
 ```
 
-```python
-from robotics_core import Stamp
-from robotics_core.transport import Channel
+[View the example](examples/guide/channel.py)
 
-queue = Channel(
-    frame="camera",
-    clock="simulation",
-    policy="latest",
-    capacity=1,
-    max_age_ns=50_000_000,
-    max_payload_bytes=4096,
-)
-assert queue.send(0, Stamp("camera", "simulation", 0, 100), b"observation")
-message = queue.receive(200, "simulation")
-assert message and message.payload == b"observation"
-queue.close()
+```sh
+uv run --locked --with ./native examples/guide/channel.py
 ```
 
 - Use one logical producer and one clock domain per channel. Sequences
