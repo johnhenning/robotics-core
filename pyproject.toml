@@ -20,6 +20,9 @@ target-version = "py314"
 select = ["E4", "E7", "E9", "F", "I", "ANN"]
 
 [tool.pyrefly]
-project-includes = ["src", "tests"]
-search-path = ["src"]
+project-includes = ["src", "tests", "methods/src", "methods/tests"]
+search-path = ["src", "methods/src"]
 python-version = "3.14"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

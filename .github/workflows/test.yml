@@ -22,6 +22,11 @@ jobs:
       - run: uv run --no-sync pyrefly check
       - run: uv run --no-sync pytest -q
       - run: uv build --wheel
+      - name: Test the standalone method runner
+        run: |
+          uv lock --check --project methods
+          uv build --wheel methods
+          PYTHONPATH=methods/src uv run --no-sync pytest -q methods/tests
       - name: Check Rust transport
         run: |
           cargo fmt --manifest-path native/Cargo.toml --check
