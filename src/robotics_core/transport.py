@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from importlib import import_module
 from typing import Literal, Protocol
 
-from . import Stamp
+from .timing import Stamp, _validate_domain
 
 
 class _Mailbox(Protocol):
@@ -41,7 +41,7 @@ class Channel:
     _inner: _Mailbox = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
-        Stamp(self.frame, self.clock, 0, 0)
+        _validate_domain(self.frame, self.clock)
         native = import_module("robotics_transport")
         object.__setattr__(
             self,

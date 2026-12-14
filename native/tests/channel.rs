@@ -115,3 +115,17 @@ fn excluded_messages_and_unsigned_boundaries() {
     let t = q.timing().unwrap();
     assert_eq!((t.delivered, t.peak_age_ns, t.peak_wait_ns), (1, 0, 0));
 }
+
+#[test]
+fn delivery_count_excludes_expired_and_pending_messages() {
+    let q = Channel::new(Policy::Fifo, 3, 8, 1).unwrap();
+    for i in [0, 3, 5] {
+        q.send(stamp(i), b"x").unwrap();
+    }
+    for (now, delivered) in [(2, 0), (3, 1), (4, 1), (5, 2)] {
+        q.receive(now).unwrap();
+        assert_eq!(q.stats().unwrap().delivered, delivered);
+        assert_eq!(q.timing().unwrap().delivered, delivered);
+    }
+    assert_eq!(q.stats().unwrap().expired, 1);
+}
