@@ -81,3 +81,17 @@ def test_guardrails() -> None:
         Channel(
             frame="cam", clock="sim", capacity=2, policy="latest", max_age_ns=1, max_payload_bytes=1
         )
+
+
+def test_delivery_timing() -> None:
+    q = fifo()
+    assert q.timing()["delivered"] == 0
+    assert q.send(0, Stamp("cam", "sim", 1, 5), b"slow")
+    assert q.send(1, Stamp("cam", "sim", 6, 6), b"fast")
+    assert q.receive(4, "sim") is None
+    assert q.timing()["delivered"] == 0
+    assert q.receive(6, "sim") is not None
+    assert q.receive(9, "sim") is not None
+    assert q.timing() == dict(
+        delivered=2, last_age_ns=3, peak_age_ns=5, last_wait_ns=3, peak_wait_ns=3
+    )

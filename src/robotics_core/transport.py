@@ -11,6 +11,7 @@ class _Mailbox(Protocol):
     def send(self, sequence: int, acquired_ns: int, available_ns: int, payload: bytes) -> bool: ...
     def receive(self, now_ns: int) -> tuple[int, int, int, bytes] | None: ...
     def stats(self) -> dict[str, int]: ...
+    def timing(self) -> dict[str, int]: ...
     def close(self) -> None: ...
 
 
@@ -78,6 +79,12 @@ class Channel:
 
     def stats(self) -> dict[str, int]:
         return self._inner.stats()
+
+    def timing(self) -> dict[str, int]:
+        """Atomic delivered count and last/peak age and wait in channel-clock ns."""
+        if not hasattr(self._inner, "timing"):
+            raise RuntimeError("Rebuild the robotics_transport wheel to enable timing")
+        return self._inner.timing()
 
     def close(self) -> None:
         self._inner.close()

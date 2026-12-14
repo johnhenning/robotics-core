@@ -37,6 +37,17 @@ pub struct Stats {
     pub closed: bool,
 }
 
+/// Delivery measurements in the sender and receiver's shared clock domain.
+/// A zero count distinguishes an empty snapshot from a zero-latency delivery.
+#[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Timing {
+    pub delivered: u64,
+    pub last_age_ns: u64,
+    pub peak_age_ns: u64,
+    pub last_wait_ns: u64,
+    pub peak_wait_ns: u64,
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Header {
     pub sequence: u64,
@@ -56,6 +67,7 @@ struct State {
     last: Option<Header>,
     now_ns: u64,
     stats: Stats,
+    timing: Timing,
 }
 
 /// Single logical producer with strict sequence ordering. Share using Arc.
@@ -152,13 +164,28 @@ impl Channel {
                 s.queue.pop_front();
                 s.stats.expired += 1;
             } else if now_ns >= front.header.available_ns {
+                // send validates acquired <= available. Both differences are exact.
+                let age = now_ns - front.header.acquired_ns;
+                let wait = now_ns - front.header.available_ns;
                 s.stats.delivered += 1;
+                s.timing = Timing {
+                    delivered: s.stats.delivered,
+                    last_age_ns: age,
+                    peak_age_ns: s.timing.peak_age_ns.max(age),
+                    last_wait_ns: wait,
+                    peak_wait_ns: s.timing.peak_wait_ns.max(wait),
+                };
                 return Ok(s.queue.pop_front());
             } else {
                 break;
             }
         }
         Ok(None)
+    }
+    /// Atomically sample the last and maximum delivery age (since acquisition)
+    /// and wait (since availability). Excludes dropped and pending messages.
+    pub fn timing(&self) -> Result<Timing, Error> {
+        Ok(self.lock()?.timing)
     }
     pub fn stats(&self) -> Result<Stats, Error> {
         let s = self.lock()?;
