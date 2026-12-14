@@ -65,6 +65,16 @@ impl Mailbox {
     fn close(&self) -> PyResult<()> {
         self.0.close().map_err(convert)
     }
+    fn timing(&self) -> PyResult<BTreeMap<&'static str, u64>> {
+        let t = self.0.timing().map_err(convert)?;
+        Ok(BTreeMap::from([
+            ("delivered", t.delivered),
+            ("last_age_ns", t.last_age_ns),
+            ("peak_age_ns", t.peak_age_ns),
+            ("last_wait_ns", t.last_wait_ns),
+            ("peak_wait_ns", t.peak_wait_ns),
+        ]))
+    }
     fn stats(&self) -> PyResult<BTreeMap<&'static str, u64>> {
         let s = self.0.stats().map_err(convert)?;
         Ok(BTreeMap::from([

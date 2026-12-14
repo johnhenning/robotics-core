@@ -76,3 +76,17 @@ queue.close()
   copies accepted bytes on send and receive. Allocation, the GIL and lock
   contention preclude hard real-time guarantees. No cross-process IPC,
   persistence or automatic retry is provided.
+
+### Delivery timing
+
+Call `queue.timing()` for an atomic snapshot of successful receives.
+`delivered` counts samples. `last_age_ns` and `peak_age_ns` measure receive
+time minus acquisition time. `last_wait_ns` and `peak_wait_ns` measure
+receive time minus declared availability. The peaks are independent over
+the channel lifetime. All fields are zero before the first delivery.
+Expired, overwritten and pending samples do not contribute.
+
+These intervals use caller-supplied clock values. A simulation can report
+zero age even if wall-clock processing takes time. Measure wall time
+separately for scheduling or throughput studies. Rebuild the optional
+native wheel to use this method. Existing `stats()` fields are unchanged.

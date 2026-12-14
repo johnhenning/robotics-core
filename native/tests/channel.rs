@@ -75,3 +75,43 @@ fn concurrent_delivery() {
     assert_eq!(seq, 10_000);
     assert!(q.stats().unwrap().peak <= 16);
 }
+
+#[test]
+fn delivery_age_and_wait_have_independent_peaks() {
+    let q = Channel::new(Policy::Fifo, 2, 8, 10).unwrap();
+    q.send(
+        Header {
+            available_ns: 10,
+            ..stamp(1)
+        },
+        b"first",
+    )
+    .unwrap();
+    q.send(stamp(10), b"second").unwrap();
+    assert!(q.receive(9).unwrap().is_none());
+    assert_eq!(q.timing().unwrap(), Default::default());
+    q.close().unwrap();
+    assert!(q.receive(11).unwrap().is_some());
+    let t = q.timing().unwrap();
+    assert_eq!((t.delivered, t.last_age_ns, t.last_wait_ns), (1, 10, 1));
+    assert!(q.receive(16).unwrap().is_some());
+    let t = q.timing().unwrap();
+    assert_eq!((t.delivered, t.last_age_ns, t.last_wait_ns), (2, 6, 6));
+    assert_eq!((t.peak_age_ns, t.peak_wait_ns), (10, 6));
+    assert!(matches!(q.receive(15), Err(Error::ClockReversed)));
+    assert!(q.receive(40).unwrap().is_none());
+    assert_eq!(q.timing().unwrap(), t);
+}
+
+#[test]
+fn excluded_messages_and_unsigned_boundaries() {
+    let q = Channel::new(Policy::Latest, 1, 8, 5).unwrap();
+    q.send(stamp(0), b"old").unwrap();
+    q.send(stamp(1), b"expired").unwrap();
+    assert!(q.receive(7).unwrap().is_none());
+    assert_eq!(q.timing().unwrap(), Default::default());
+    q.send(stamp(u64::MAX), b"last").unwrap();
+    assert!(q.receive(u64::MAX).unwrap().is_some());
+    let t = q.timing().unwrap();
+    assert_eq!((t.delivered, t.peak_age_ns, t.peak_wait_ns), (1, 0, 0));
+}
